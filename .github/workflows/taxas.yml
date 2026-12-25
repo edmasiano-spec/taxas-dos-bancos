@@ -1,0 +1,21 @@
+# Todo dia, lê as taxas de crédito imobiliário que os próprios bancos publicam e guarda em taxas.json.
+name: Ler as taxas dos bancos
+on:
+  schedule:
+    - cron: "17 9 * * *"   # 6h17 em Brasília
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: taxas
+jobs:
+  ler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 ler_taxas.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add taxas.json
+          git diff --cached --quiet || { git commit -qm "Taxas de $(date -u +%d/%m/%Y)"; git push -q; }
